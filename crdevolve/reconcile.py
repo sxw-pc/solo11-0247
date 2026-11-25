@@ -21,7 +21,7 @@ def run(db,x):
   e=one(db,'SELECT * FROM effects WHERE id=?',(x['effect'],))
   r=one(db,'SELECT * FROM resources WHERE name=?',(e['name'],)) if e else None
   active=one(db,"SELECT version FROM schemas WHERE status='active'")
-  if not e or not r or not active or e['status']!='pending_receipt' or x['uid']!=e['uid'] or r['uid']!=e['uid'] or x['revision']!=e['revision'] or r['version']!=e['schema_version'] or active['version']!=e['schema_version']:
+  if not e or not r or not active or e['status']!='pending_receipt' or x['uid']!=e['uid'] or r['uid']!=e['uid'] or x['revision']!=e['revision'] or r['rv']!=e['revision'] or r['version']!=e['schema_version'] or active['version']!=e['schema_version']:
    return {'decision':'stale_receipt'}
   if one(db,'SELECT id FROM receipts WHERE id=?',(x['id'],)):return {'decision':'receipt_conflict'}
   db.execute('INSERT INTO receipts VALUES(?,?,?,?,?)',(x['id'],x['effect'],x['uid'],x['revision'],x['status']))

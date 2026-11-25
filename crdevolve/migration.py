@@ -8,6 +8,7 @@ def run(db,x):
   schema=one(db,'SELECT * FROM schemas WHERE version=?',(x['version'],))
   if not schema or not all(k in x['spec'] for k in json.loads(schema['required'])):return {'decision':'invalid_resource'}
   old=one(db,'SELECT * FROM resources WHERE name=?',(x['name'],))
+  if old and old['status']!='live':return {'decision':'finalizer_in_progress'}
   if old and (old['uid']!=x['uid'] or x['rv']<=old['rv']):return {'decision':'identity_or_version_conflict'}
   db.execute('INSERT INTO resources VALUES(?,?,?,?,?,?) ON CONFLICT(name) DO UPDATE SET version=excluded.version,rv=excluded.rv,spec=excluded.spec,status=excluded.status',
              (x['name'],x['uid'],x['version'],x['rv'],json.dumps(x['spec'],sort_keys=True),'live'))
@@ -31,6 +32,8 @@ def run(db,x):
   batch=one(db,"SELECT * FROM batches WHERE id=? AND status='running'",(x['batch'],))
   c=one(db,'SELECT * FROM checkpoints WHERE batch=? AND name=?',(x['batch'],x['name']))
   if not batch or not c:return {'decision':'not_in_batch'}
+  active=one(db,"SELECT version FROM schemas WHERE status='active'")
+  if not active or active['version']!=batch['target']:return {'decision':'target_schema_changed'}
   if c['status']=='converted':return {'decision':'idempotent'}
   r=one(db,'SELECT * FROM resources WHERE name=?',(x['name'],))
   if not r or r['uid']!=c['uid'] or r['rv']!=c['rv']:
@@ -63,7 +66,13 @@ def run(db,x):
   if not batch or batch['status']!='running':return {'decision':'not_running'}
   c=one(db,'SELECT * FROM checkpoints WHERE batch=? AND name=?',(x['batch'],x['name']))
   r=one(db,'SELECT * FROM resources WHERE name=?',(x['name'],))
-  if not c or not r or c['status'] not in ('failed','conflict') or r['uid']!=c['uid']:return {'decision':'resume_denied'}
-  db.execute("UPDATE checkpoints SET rv=?,status='pending',error='' WHERE batch=? AND name=?",(r['rv'],x['batch'],x['name']))
+  if not c or not r or c['status']!='failed' or r['uid']!=c['uid'] or r['rv']!=c['rv']:
+   return {'decision':'resume_denied'}
+  db.execute("UPDATE checkpoints SET status='pending',error='' WHERE batch=? AND name=?",(x['batch'],x['name']))
   return {'decision':'resumed'}
+ if op=='cancel':
+  batch=one(db,"SELECT * FROM batches WHERE id=? AND status='running'",(x['batch'],))
+  if not batch:return {'decision':'not_running'}
+  db.execute("UPDATE batches SET status='cancelled' WHERE id=?",(x['batch'],))
+  return {'decision':'cancelled'}
  raise ValueError(op)
