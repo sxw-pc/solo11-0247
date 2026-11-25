@@ -48,6 +48,12 @@ def run(db,x):
     db.execute("UPDATE checkpoints SET status='conflict',error='field_owner_conflict' WHERE batch=? AND name=?",(x['batch'],x['name']))
     return {'decision':'field_owner_conflict'}
   db.execute('UPDATE resources SET version=?,rv=rv+1,spec=? WHERE name=?',(batch['target'],json.dumps(result,sort_keys=True),x['name']))
+  for oldfield,newfield in (json.loads(edge['rename']) if edge else {}).items():
+   if oldfield==newfield:continue
+   owner=one(db,'SELECT owner FROM field_owners WHERE name=? AND field=?',(x['name'],oldfield))
+   if owner:
+    db.execute('INSERT OR IGNORE INTO field_owners VALUES(?,?,?)',(x['name'],newfield,owner['owner']))
+    db.execute('DELETE FROM field_owners WHERE name=? AND field=?',(x['name'],oldfield))
   db.execute("UPDATE checkpoints SET status='converted',error='' WHERE batch=? AND name=?",(x['batch'],x['name']))
   remaining=one(db,"SELECT COUNT(*) n FROM checkpoints WHERE batch=? AND status!='converted'",(x['batch'],))['n']
   if remaining==0:db.execute("UPDATE batches SET status='complete' WHERE id=?",(x['batch'],))

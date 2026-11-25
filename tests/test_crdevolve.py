@@ -81,5 +81,19 @@ class Workflows(unittest.TestCase):
   x={'request_id':'same','op':'register','version':'v1','required':['replicas'],'defaults':{},'revision':1}
   self.assertEqual(execute(self.db,'schema',x)['decision'],'registered')
   self.assertEqual(execute(self.db,'schema',dict(x,version='v2'))['decision'],'request_conflict')
+ def test_field_owner_moves_with_converted_field(self):
+  self.base()
+  self.assertIsNone(one(self.db,'SELECT * FROM field_owners WHERE name=? AND field=?',('service-a','replicas')))
+  self.assertEqual(one(self.db,'SELECT owner FROM field_owners WHERE name=? AND field=?',('service-a','desired'))['owner'],'team-a')
+ def test_old_schema_effect_cannot_apply_or_ack_after_activation(self):
+  self.base()
+  self.assertEqual(self.act('reconcile','plan',id='old-plan',name='service-a',kind='quota'),'planned')
+  self.assertEqual(self.act('reconcile','plan',id='sent-plan',name='service-a',kind='quota'),'planned')
+  self.assertEqual(self.act('reconcile','apply',effect='sent-plan'),'submitted')
+  self.act('schema','register',version='v3',required=['target'],defaults={},revision=1)
+  self.act('schema','edge',id='v2-v3',source='v2',target='v3',rename={'desired':'target'})
+  self.assertEqual(self.act('schema','activate',version='v3'),'active')
+  self.assertEqual(self.act('reconcile','apply',effect='old-plan'),'stale_effect')
+  self.assertEqual(self.act('reconcile','ack',id='late',effect='sent-plan',uid='uid-a',revision=2,status='ok'),'stale_receipt')
 
 if __name__=='__main__':unittest.main()

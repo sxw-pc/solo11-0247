@@ -8,7 +8,7 @@ CREATE TABLE IF NOT EXISTS resources(name TEXT PRIMARY KEY,uid TEXT,version TEXT
 CREATE TABLE IF NOT EXISTS field_owners(name TEXT,field TEXT,owner TEXT,PRIMARY KEY(name,field));
 CREATE TABLE IF NOT EXISTS batches(id TEXT PRIMARY KEY,target TEXT,status TEXT);
 CREATE TABLE IF NOT EXISTS checkpoints(batch TEXT,name TEXT,uid TEXT,rv INTEGER,status TEXT,error TEXT,PRIMARY KEY(batch,name));
-CREATE TABLE IF NOT EXISTS effects(id TEXT PRIMARY KEY,name TEXT,uid TEXT,kind TEXT,revision INTEGER,status TEXT);
+CREATE TABLE IF NOT EXISTS effects(id TEXT PRIMARY KEY,name TEXT,uid TEXT,kind TEXT,revision INTEGER,schema_version TEXT,status TEXT);
 CREATE TABLE IF NOT EXISTS receipts(id TEXT PRIMARY KEY,effect TEXT,uid TEXT,revision INTEGER,status TEXT);
 CREATE TABLE IF NOT EXISTS finalizers(name TEXT PRIMARY KEY,status TEXT);
 CREATE TABLE IF NOT EXISTS events(seq INTEGER PRIMARY KEY AUTOINCREMENT,subsystem TEXT,request_id TEXT UNIQUE,input TEXT,result TEXT);

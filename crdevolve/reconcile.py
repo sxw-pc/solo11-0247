@@ -7,19 +7,21 @@ def run(db,x):
   active=one(db,"SELECT version FROM schemas WHERE status='active'")
   if not r or not active or r['version']!=active['version'] or r['status']!='live':return {'decision':'unmigrated_resource'}
   if one(db,'SELECT id FROM effects WHERE id=?',(x['id'],)):return {'decision':'effect_conflict'}
-  db.execute('INSERT INTO effects VALUES(?,?,?,?,?,?)',(x['id'],r['name'],r['uid'],x['kind'],r['rv'],'planned'))
+  db.execute('INSERT INTO effects VALUES(?,?,?,?,?,?,?)',(x['id'],r['name'],r['uid'],x['kind'],r['rv'],r['version'],'planned'))
   return {'decision':'planned'}
  if op=='apply':
   e=one(db,'SELECT * FROM effects WHERE id=?',(x['effect'],))
   r=one(db,'SELECT * FROM resources WHERE name=?',(e['name'],)) if e else None
-  if not e or e['status']!='planned' or not r or r['uid']!=e['uid'] or r['rv']!=e['revision']:
+  active=one(db,"SELECT version FROM schemas WHERE status='active'")
+  if not e or e['status']!='planned' or not r or not active or r['uid']!=e['uid'] or r['rv']!=e['revision'] or r['version']!=e['schema_version'] or active['version']!=e['schema_version']:
    return {'decision':'stale_effect'}
   db.execute("UPDATE effects SET status='pending_receipt' WHERE id=?",(x['effect'],))
   return {'decision':'submitted'}
  if op=='ack':
   e=one(db,'SELECT * FROM effects WHERE id=?',(x['effect'],))
   r=one(db,'SELECT * FROM resources WHERE name=?',(e['name'],)) if e else None
-  if not e or not r or e['status']!='pending_receipt' or x['uid']!=e['uid'] or r['uid']!=e['uid'] or x['revision']!=e['revision']:
+  active=one(db,"SELECT version FROM schemas WHERE status='active'")
+  if not e or not r or not active or e['status']!='pending_receipt' or x['uid']!=e['uid'] or r['uid']!=e['uid'] or x['revision']!=e['revision'] or r['version']!=e['schema_version'] or active['version']!=e['schema_version']:
    return {'decision':'stale_receipt'}
   if one(db,'SELECT id FROM receipts WHERE id=?',(x['id'],)):return {'decision':'receipt_conflict'}
   db.execute('INSERT INTO receipts VALUES(?,?,?,?,?)',(x['id'],x['effect'],x['uid'],x['revision'],x['status']))
