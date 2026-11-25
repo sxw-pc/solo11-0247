@@ -1,0 +1,9 @@
+[
+ {"request_id":"m-submit","op":"submit","name":"service-a","uid":"uid-a","version":"v1","rv":1,"spec":{"replicas":3}},
+ {"request_id":"m-owner","op":"owner","name":"service-a","uid":"uid-a","field":"replicas","owner":"team-a"},
+ {"request_id":"m-schema","subsystem":"schema","op":"register","version":"v2","required":["desired"],"defaults":{},"revision":1},
+ {"request_id":"m-edge","subsystem":"schema","op":"edge","id":"edge-v1-v2","source":"v1","target":"v2","rename":{"replicas":"desired"}},
+ {"request_id":"m-active","subsystem":"schema","op":"activate","version":"v2"},
+ {"request_id":"m-plan","op":"plan","id":"batch-a","target":"v2"},
+ {"request_id":"m-convert","op":"convert","batch":"batch-a","name":"service-a","renames":{"replicas":"desired"}}
+]

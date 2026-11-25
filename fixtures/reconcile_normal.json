@@ -1,0 +1,9 @@
+[
+ {"request_id":"r-plan","op":"plan","id":"effect-a","name":"service-a","kind":"quota"},
+ {"request_id":"r-apply","op":"apply","effect":"effect-a"},
+ {"request_id":"r-ack","op":"ack","id":"receipt-a","effect":"effect-a","uid":"uid-a","revision":2,"status":"ok"},
+ {"request_id":"r-delete","op":"delete","name":"service-a","uid":"uid-a"},
+ {"request_id":"r-release-ack","op":"release_ack","id":"release-receipt-a","effect":"effect-a","uid":"uid-a","revision":2},
+ {"request_id":"r-release","op":"release","name":"service-a","uid":"uid-a"},
+ {"request_id":"r-final","op":"finalize","name":"service-a","uid":"uid-a"}
+]

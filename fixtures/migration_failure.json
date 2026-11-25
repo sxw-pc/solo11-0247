@@ -1,0 +1,4 @@
+[
+ {"request_id":"m-stale","op":"submit","name":"service-a","uid":"other-uid","version":"v2","rv":3,"spec":{"desired":3}},
+ {"request_id":"m-conflict","op":"owner","name":"service-a","uid":"uid-a","field":"replicas","owner":"team-b"}
+]

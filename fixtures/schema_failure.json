@@ -1,0 +1,4 @@
+[
+ {"request_id":"s-bad","op":"register","version":"v3","required":["unknown_required"],"defaults":{},"revision":1},
+ {"request_id":"s-loss","op":"edge","id":"lossy","source":"v2","target":"v3","rename":{}}
+]

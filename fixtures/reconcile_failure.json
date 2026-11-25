@@ -1,0 +1,4 @@
+[
+ {"request_id":"r-stale","op":"ack","id":"bad-receipt","effect":"effect-a","uid":"other-uid","revision":2,"status":"ok"},
+ {"request_id":"r-ghost","op":"finalize","name":"service-a","uid":"other-uid"}
+]

@@ -1,0 +1,4 @@
+[
+ {"request_id":"s1","op":"register","version":"v1","required":["replicas"],"defaults":{},"revision":1},
+ {"request_id":"s2","op":"activate","version":"v1"}
+]
