@@ -25,8 +25,8 @@ def one(db,q,a=()):
  r=db.execute(q,a).fetchone();return dict(r) if r else None
 def rows(db,q,a=()):return [dict(r) for r in db.execute(q,a)]
 def execute(db,subsystem,step):
- from . import schema,migration,reconcile
- module={'schema':schema,'migration':migration,'reconcile':reconcile}[subsystem]
+ from . import schema,migration,reconcile,license_settlement
+ module={'schema':schema,'migration':migration,'reconcile':reconcile,'settlement':license_settlement}[subsystem]
  with tx(db):
   old=one(db,'SELECT * FROM events WHERE request_id=?',(step['request_id'],))
   if old:return json.loads(old['result']) if old['subsystem']==subsystem and json.loads(old['input'])==step else {'decision':'request_conflict'}
